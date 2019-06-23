@@ -1,0 +1,29 @@
+<resources>
+    <string name="app_name"> TicTacToe</string>
+
+    <!--sample admob ads-->
+    <string name="app_id">ca-app-pub-3940256099942544~3347511713</string>
+    <string name="banner_computer_activity_ad_unit_id">ca-app-pub-3940256099942544/6300978111</string>
+    <string name="banner_friend_activity_ad_unit_id">ca-app-pub-3940256099942544/6300978111</string>
+    <string name="banner_main_activity_ad_unit_id">ca-app-pub-3940256099942544/6300978111</string>
+
+
+    <!--production admob ads-->
+    <!--<string name="app_id">ca-app-pub-8196405335973345~6648990442</string>-->
+    <!--<string name="banner_computer_activity_ad_unit_id">ca-app-pub-8196405335973345/1572150206</string>-->
+    <!--<string name="banner_friend_activity_ad_unit_id">ca-app-pub-8196405335973345/2626868119</string>-->
+    <!--<string name="banner_main_activity_ad_unit_id">ca-app-pub-8196405335973345/3947558760</string>-->
+
+    <string name="bot_wins">Bot Wins</string>
+    <string name="player_wins">Player Wins</string>
+    <string name="player1_wins">Player1 Wins</string>
+    <string name="player2_wins">Player2 Wins</string>
+    <string name="game_over">Game Over</string>
+    <string name="game_draw">Game Draw</string>
+    <string name="game_restart">Game Restarted..</string>
+    <string name="sign_in_error">Sign in error</string>
+
+    <string name="player_1_init_score">0</string>
+    <string name="player_2_init_score">0</string>
+    <string name="VS">VS</string>
+</resources>
