@@ -42,7 +42,10 @@
     <color name="lightgreen">#8BC34A</color>
     <color name="purple">#9C27B0</color>
 
-    <color name="ic_launcher_background">#fff</color>
+    <color name="ic_launcher_background">#FFFFFF</color>
+    <color name="splash_background">#004D40</color>
+    <color name="splash_text">#FFFFFF</color>
+    <color name="splash_bottom_bg">#F1EFE3</color>
 
 
 </resources>

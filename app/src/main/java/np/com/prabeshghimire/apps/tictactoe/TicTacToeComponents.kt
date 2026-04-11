@@ -1,18 +1,31 @@
 package np.com.prabeshghimire.apps.tictactoe
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
+import java.util.Locale
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
@@ -34,89 +47,131 @@ fun TicTacToeScreen(
 ) {
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text(title) },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(painterResource(id = R.drawable.ic_tic_tac_toe), contentDescription = "Back")
-                    }
-                },
-                actions = {
-                    IconButton(onClick = onReset) {
-                        Icon(painterResource(id = R.drawable.ic_reload), contentDescription = "Reload")
-                    }
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                IconButton(onClick = onBack) {
+                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = Color(0xFF4A7CFA))
                 }
-            )
+                Text(
+                    title,
+                    fontSize = 20.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    color = Color(0xFF4A7CFA)
+                )
+                Image(
+                    painter = painterResource(id = player1Img),
+                    contentDescription = "Profile",
+                    modifier = Modifier
+                        .size(40.dp)
+                        .clip(CircleShape)
+                        .background(Color.LightGray)
+                )
+            }
+        },
+        bottomBar = {
+            CustomBottomNavigation(selectedTab = 0, onTabSelected = {})
         }
     ) { padding ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
+                .background(Color(0xFFF8F9FA))
                 .padding(padding)
-                .padding(16.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.SpaceBetween
+                .padding(horizontal = 24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            // Scores and Players
+            Spacer(modifier = Modifier.height(24.dp))
+
+            // Player Score Cards
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceEvenly,
+                horizontalArrangement = Arrangement.Center,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                PlayerInfo(
-                    imgRes = player1Img,
-                    flagRes = player1Flag,
+                ScoreCard(
+                    name = "Alex",
                     score = state.score1,
-                    color = player1Color,
-                    isActive = state.currentPlayer == TicPlayer.O
+                    isTurn = state.currentPlayer == TicPlayer.O,
+                    symbolColor = Color(0xFF4A7CFA),
+                    isX = true
                 )
-                Text("VS", fontSize = 24.sp, fontWeight = FontWeight.Bold)
-                PlayerInfo(
-                    imgRes = player2Img,
-                    flagRes = player2Flag,
+                
+                Text(
+                    "vs",
+                    modifier = Modifier.padding(horizontal = 12.dp),
+                    fontSize = 20.sp,
+                    fontStyle = FontStyle.Italic,
+                    color = Color.LightGray
+                )
+
+                ScoreCard(
+                    name = "Jordan",
                     score = state.score2,
-                    color = player2Color,
-                    isActive = state.currentPlayer == TicPlayer.X
+                    isTurn = state.currentPlayer == TicPlayer.X,
+                    symbolColor = Color(0xFFE57373),
+                    isX = false
                 )
             }
+
+            Spacer(modifier = Modifier.height(48.dp))
 
             // Game Board
             Box(
                 modifier = Modifier
+                    .fillMaxWidth()
                     .aspectRatio(1f)
-                    .background(Color.LightGray, RoundedCornerShape(8.dp))
-                    .padding(8.dp)
+                    .shadow(16.dp, RoundedCornerShape(32.dp))
+                    .background(Color(0xFFF1F3F5), RoundedCornerShape(32.dp))
+                    .padding(16.dp)
             ) {
-                Column {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     for (row in 0..2) {
-                        Row(modifier = Modifier.weight(1f)) {
+                        Row(
+                            modifier = Modifier.weight(1f),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
                             for (col in 0..2) {
                                 val index = row * 3 + col
-                                Box(
-                                    modifier = Modifier
-                                        .weight(1f)
-                                        .fillMaxHeight()
-                                        .padding(4.dp)
-                                        .background(Color.White, RoundedCornerShape(4.dp))
-                                        .clickable { onBoxClick(index) },
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    val player = state.board[index]
-                                    if (player != TicPlayer.NONE) {
-                                        Image(
-                                            painter = painterResource(id = if (player == TicPlayer.O) player1Flag else player2Flag),
-                                            contentDescription = null,
-                                            modifier = Modifier.fillMaxSize(0.7f)
-                                        )
-                                    }
-                                }
+                                GridBox(
+                                    player = state.board[index],
+                                    onClick = { onBoxClick(index) }
+                                )
                             }
                         }
                     }
                 }
             }
+
+            Spacer(modifier = Modifier.weight(1f))
+
+            // Action Buttons
+            Button(
+                onClick = onReset,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(56.dp)
+                    .shadow(8.dp, RoundedCornerShape(28.dp)),
+                shape = RoundedCornerShape(28.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = Color(0xFF4A7CFA)
+                )
+            ) {
+                Text("RESET BOARD", fontWeight = FontWeight.ExtraBold, letterSpacing = 1.sp)
+            }
+
+            TextButton(
+                onClick = onBack,
+                modifier = Modifier.padding(vertical = 16.dp)
+            ) {
+                Text("QUIT GAME", color = Color.Gray, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+            }
             
-            Spacer(modifier = Modifier.height(32.dp))
+            Spacer(modifier = Modifier.height(16.dp))
         }
 
         if (state.isGameOver) {
@@ -132,34 +187,153 @@ fun TicTacToeScreen(
 }
 
 @Composable
-fun PlayerInfo(imgRes: Int, flagRes: Int, score: Int, color: Color, isActive: Boolean) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Box(contentAlignment = Alignment.BottomEnd) {
-            Image(
-                painter = painterResource(id = imgRes),
-                contentDescription = null,
-                modifier = Modifier
-                    .size(80.dp)
-                    .padding(if (isActive) 0.dp else 8.dp),
-                contentScale = ContentScale.Crop
+fun ScoreCard(name: String, score: Int, isTurn: Boolean, symbolColor: Color, isX: Boolean) {
+    val borderColor = if (isTurn) symbolColor else Color.Transparent
+    Box(
+        modifier = Modifier
+            .size(width = 130.dp, height = 110.dp)
+            .shadow(if (isTurn) 8.dp else 0.dp, RoundedCornerShape(24.dp))
+            .background(Color.White, RoundedCornerShape(24.dp))
+            .border(2.dp, borderColor, RoundedCornerShape(24.dp))
+            .padding(12.dp)
+    ) {
+        Column {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(
+                    modifier = Modifier
+                        .size(32.dp)
+                        .clip(CircleShape)
+                        .background(symbolColor.copy(alpha = 0.6f)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    if (isX) {
+                        Text("X", color = Color.White, fontWeight = FontWeight.Bold)
+                    } else {
+                        Canvas(modifier = Modifier.size(12.dp)) {
+                            drawCircle(color = Color.White, radius = size.minDimension / 2)
+                        }
+                    }
+                }
+                Spacer(modifier = Modifier.width(8.dp))
+                Column {
+                    Text(
+                        if (isTurn) "TURN NOW" else "WAITING",
+                        fontSize = 8.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = if (isTurn) symbolColor else Color.Gray
+                    )
+                    Text(name, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                }
+            }
+            Spacer(modifier = Modifier.height(8.dp))
+            Text(
+                String.format(Locale.getDefault(), "%02d", score),
+                fontSize = 32.sp,
+                fontWeight = FontWeight.ExtraBold,
+                color = Color.Black
             )
-            Image(
-                painter = painterResource(id = flagRes),
-                contentDescription = null,
+        }
+    }
+}
+
+@Composable
+fun RowScope.GridBox(player: TicPlayer, onClick: () -> Unit) {
+    Box(
+        modifier = Modifier
+            .fillMaxHeight()
+            .weight(1f)
+            .shadow(4.dp, RoundedCornerShape(24.dp))
+            .background(Color.White, RoundedCornerShape(24.dp))
+            .clickable { onClick() },
+        contentAlignment = Alignment.Center
+    ) {
+        when (player) {
+            TicPlayer.X -> {
+                Icon(
+                    painter = painterResource(id = R.drawable.ic_cross),
+                    contentDescription = "X",
+                    modifier = Modifier.size(40.dp),
+                    tint = Color(0xFF2196F3)
+                )
+            }
+            TicPlayer.O -> {
+                Canvas(modifier = Modifier.size(32.dp)) {
+                    drawCircle(
+                        color = Color(0xFFB71C1C),
+                        radius = size.minDimension / 2,
+                        style = androidx.compose.ui.graphics.drawscope.Stroke(width = 12f)
+                    )
+                }
+            }
+            TicPlayer.NONE -> {}
+        }
+    }
+}
+
+@Composable
+fun CustomBottomNavigation(selectedTab: Int, onTabSelected: (Int) -> Unit) {
+    Surface(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(80.dp),
+        color = Color.White,
+        shadowElevation = 8.dp
+    ) {
+        Row(
+            modifier = Modifier.fillMaxSize(),
+            horizontalArrangement = Arrangement.SpaceEvenly,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            BottomNavItem(
+                icon = Icons.Default.Home,
+                label = "HOME",
+                isSelected = selectedTab == 0,
+                onClick = { onTabSelected(0) }
+            )
+            BottomNavItem(
+                icon = Icons.Default.History,
+                label = "HISTORY",
+                isSelected = selectedTab == 1,
+                onClick = { onTabSelected(1) }
+            )
+            BottomNavItem(
+                icon = Icons.Default.Settings,
+                label = "SETTINGS",
+                isSelected = selectedTab == 2,
+                onClick = { onTabSelected(2) }
+            )
+        }
+    }
+}
+
+@Composable
+fun BottomNavItem(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, isSelected: Boolean, onClick: () -> Unit) {
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier = Modifier
+            .clickable { onClick() }
+            .padding(8.dp)
+    ) {
+        Box(
+            modifier = Modifier
+                .size(width = 64.dp, height = 32.dp)
+                .clip(CircleShape)
+                .background(if (isSelected) Color(0xFF4A7CFA) else Color.Transparent),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                icon,
+                contentDescription = label,
+                tint = if (isSelected) Color.White else Color.Gray,
                 modifier = Modifier.size(24.dp)
             )
         }
-        Surface(
-            color = color.copy(alpha = 0.7f),
-            shape = RoundedCornerShape(16.dp),
-            modifier = Modifier.padding(top = 8.dp)
-        ) {
-            Text(
-                text = score.toString(),
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
-                fontWeight = FontWeight.Bold
-            )
-        }
+        Text(
+            label,
+            fontSize = 10.sp,
+            fontWeight = FontWeight.Bold,
+            color = if (isSelected) Color(0xFF4A7CFA) else Color.Gray
+        )
     }
 }
 
@@ -167,11 +341,12 @@ fun PlayerInfo(imgRes: Int, flagRes: Int, score: Int, color: Color, isActive: Bo
 fun GameOverDialog(winner: TicPlayer, isDraw: Boolean, player1Img: Int, player2Img: Int, onDismiss: () -> Unit) {
     Dialog(onDismissRequest = onDismiss) {
         Surface(
-            shape = RoundedCornerShape(16.dp),
-            color = Color.White
+            shape = RoundedCornerShape(24.dp),
+            color = Color.White,
+            shadowElevation = 16.dp
         ) {
             Column(
-                modifier = Modifier.padding(24.dp),
+                modifier = Modifier.padding(32.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 val imgRes = when {
@@ -182,17 +357,23 @@ fun GameOverDialog(winner: TicPlayer, isDraw: Boolean, player1Img: Int, player2I
                 Image(
                     painter = painterResource(id = imgRes),
                     contentDescription = null,
-                    modifier = Modifier.size(120.dp)
+                    modifier = Modifier.size(120.dp).clip(CircleShape)
                 )
                 Spacer(modifier = Modifier.height(16.dp))
                 Text(
-                    text = if (isDraw) "It's a Draw!" else "Winner!",
-                    fontSize = 20.sp,
-                    fontWeight = FontWeight.Bold
+                    text = if (isDraw) "IT'S A DRAW!" else "WINNER!",
+                    fontSize = 24.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    color = Color(0xFF4A7CFA)
                 )
                 Spacer(modifier = Modifier.height(24.dp))
-                Button(onClick = onDismiss) {
-                    Text("Continue")
+                Button(
+                    onClick = onDismiss,
+                    modifier = Modifier.fillMaxWidth().height(48.dp),
+                    shape = RoundedCornerShape(24.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF4A7CFA))
+                ) {
+                    Text("CONTINUE", fontWeight = FontWeight.Bold)
                 }
             }
         }

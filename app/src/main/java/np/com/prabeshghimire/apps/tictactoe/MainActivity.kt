@@ -7,24 +7,13 @@ import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
-import androidx.compose.material.icons.filled.History
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.outlined.History
-import androidx.compose.material.icons.outlined.Home
-import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -32,12 +21,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -90,100 +80,107 @@ class MainActivity : ComponentActivity() {
             containerColor = Color(0xFFF8F9FA)
         ) { padding ->
             Box(modifier = Modifier.fillMaxSize().padding(padding)) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .verticalScroll(rememberScrollState())
-                        .padding(horizontal = 24.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    Spacer(modifier = Modifier.height(24.dp))
-                    GamePreviewGrid()
-                    
-                    Spacer(modifier = Modifier.height(32.dp))
-                    
-                    Text(
-                        text = "Play the",
-                        fontSize = 32.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = Color(0xFF1A1A1A)
+                if (selectedTab == 1) {
+                    HistoryScreen(
+                        onBack = { selectedTab = 0 },
+                        profileImg = sharedPreferences.getInt("player_1_img_with_friend", R.drawable.ic_boy_3)
                     )
-                    Text(
-                        text = buildAnnotatedString {
-                            withStyle(style = SpanStyle(color = Color(0xFF0052D4), fontStyle = androidx.compose.ui.text.font.FontStyle.Italic)) {
-                                append("Ultimate ")
+                } else {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .verticalScroll(rememberScrollState())
+                            .padding(horizontal = 24.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Spacer(modifier = Modifier.height(24.dp))
+                        GamePreviewGrid()
+                        
+                        Spacer(modifier = Modifier.height(32.dp))
+                        
+                        Text(
+                            text = "Play the",
+                            fontSize = 32.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = Color(0xFF1A1A1A)
+                        )
+                        Text(
+                            text = buildAnnotatedString {
+                                withStyle(style = SpanStyle(color = Color(0xFF0052D4), fontStyle = androidx.compose.ui.text.font.FontStyle.Italic)) {
+                                    append("Ultimate ")
+                                }
+                                append("Game")
+                            },
+                            fontSize = 32.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = Color(0xFF1A1A1A)
+                        )
+                        
+                        Spacer(modifier = Modifier.height(12.dp))
+                        
+                        Text(
+                            text = "Challenge friends or conquer the AI in\nthis kinetic playroom.",
+                            fontSize = 14.sp,
+                            color = Color.Gray,
+                            textAlign = TextAlign.Center,
+                            lineHeight = 20.sp
+                        )
+                        
+                        Spacer(modifier = Modifier.height(32.dp))
+                        
+                        MenuCard(
+                            title = "Single Player",
+                            subtitle = "Battle against our advanced AI engine",
+                            icon = painterResource(id = R.drawable.ic_computer),
+                            backgroundColor = Color.White,
+                            contentColor = Color.Black,
+                            iconBackgroundColor = Color(0xFFE8EAF6),
+                            iconColor = Color(0xFF3F51B5),
+                            onClick = {
+                                startActivity(Intent(this@MainActivity, ComputerActivity::class.java))
                             }
-                            append("Game")
-                        },
-                        fontSize = 32.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = Color(0xFF1A1A1A)
-                    )
-                    
-                    Spacer(modifier = Modifier.height(12.dp))
-                    
-                    Text(
-                        text = "Challenge friends or conquer the AI in\nthis kinetic playroom.",
-                        fontSize = 14.sp,
-                        color = Color.Gray,
-                        textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-                        lineHeight = 20.sp
-                    )
-                    
-                    Spacer(modifier = Modifier.height(32.dp))
-                    
-                    MenuCard(
-                        title = "Single Player",
-                        subtitle = "Battle against our advanced AI engine",
-                        icon = painterResource(id = R.drawable.ic_computer),
-                        backgroundColor = Color.White,
-                        contentColor = Color.Black,
-                        iconBackgroundColor = Color(0xFFE8EAF6),
-                        iconColor = Color(0xFF3F51B5),
-                        onClick = {
-                            startActivity(Intent(this@MainActivity, ComputerActivity::class.java))
-                        }
-                    )
-                    
-                    Spacer(modifier = Modifier.height(16.dp))
-                    
-                    MenuCard(
-                        title = "Multi-player",
-                        subtitle = "Play locally with a friend nearby",
-                        icon = painterResource(id = R.drawable.ic_boy_1), // Using boy icon as placeholder for group
-                        backgroundColor = Color(0xFF0052D4),
-                        contentColor = Color.White,
-                        iconBackgroundColor = Color(0x33FFFFFF),
-                        iconColor = Color.White,
-                        onClick = {
-                            startActivity(Intent(this@MainActivity, FriendActivity::class.java))
-                        }
-                    )
-                    
-                    Spacer(modifier = Modifier.height(16.dp))
-                    
-                    JoinRoomCard()
-                    
-                    Spacer(modifier = Modifier.height(24.dp))
-                    
-                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                        StatsCard(
-                            modifier = Modifier.weight(1.5f),
-                            label = "GLOBAL RANK",
-                            value = "#1,402",
-                            subValue = "Top 5%",
-                            backgroundColor = Color(0xFFF9F1D0)
                         )
-                        StatsCard(
-                            modifier = Modifier.weight(1f),
-                            label = "WINS",
-                            value = "42",
-                            subValue = "",
-                            backgroundColor = Color(0xFFE9ECEF)
+                        
+                        Spacer(modifier = Modifier.height(16.dp))
+                        
+                        MenuCard(
+                            title = "Multi-player",
+                            subtitle = "Play locally with a friend nearby",
+                            icon = painterResource(id = R.drawable.ic_boy_1), 
+                            backgroundColor = Color(0xFF0052D4),
+                            contentColor = Color.White,
+                            iconBackgroundColor = Color(0x33FFFFFF),
+                            iconColor = Color.White,
+                            onClick = {
+                                startActivity(Intent(this@MainActivity, FriendActivity::class.java))
+                            }
                         )
+                        
+                        Spacer(modifier = Modifier.height(16.dp))
+                        
+                        JoinRoomCard()
+                        
+                        Spacer(modifier = Modifier.height(24.dp))
+                        
+                        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                            StatsCard(
+                                modifier = Modifier.weight(1.5f),
+                                label = "GLOBAL RANK",
+                                value = "#1,402",
+                                subValue = "Top 5%",
+                                backgroundColor = Color(0xFFF9F1D0)
+                            )
+                            StatsCard(
+                                modifier = Modifier.weight(1f),
+                                label = "WINS",
+                                value = "42",
+                                subValue = "",
+                                backgroundColor = Color(0xFFE9ECEF)
+                            )
+                        }
+                        
+                        Spacer(modifier = Modifier.height(24.dp))
                     }
-                    
-                    Spacer(modifier = Modifier.height(24.dp))
                 }
 
                 if (showSettings) {
@@ -265,7 +262,7 @@ class MainActivity : ComponentActivity() {
     fun MenuCard(
         title: String,
         subtitle: String,
-        icon: androidx.compose.ui.graphics.painter.Painter,
+        icon: Painter,
         backgroundColor: Color,
         contentColor: Color,
         iconBackgroundColor: Color,
@@ -281,7 +278,6 @@ class MainActivity : ComponentActivity() {
             elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
         ) {
             Box(modifier = Modifier.fillMaxWidth()) {
-                // Background decorations (like the large X in the screenshot)
                 if (backgroundColor == Color.White) {
                     Icon(
                         painter = painterResource(id = R.drawable.ic_cross),
@@ -492,7 +488,6 @@ class MainActivity : ComponentActivity() {
 
                 Spacer(modifier = Modifier.height(16.dp))
                 Text("Select Flag Color (Long press for Player 2)")
-                // Add color selections here similarly
                 
                 Spacer(modifier = Modifier.height(16.dp))
                 Button(onClick = { startInfoActivity("privacy.html") }, modifier = Modifier.fillMaxWidth()) { Text("Privacy Policy") }
