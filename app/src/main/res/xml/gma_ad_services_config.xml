@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ad-services-config>
+   <attestation-allowlist>
+       <!-- AdMob -->
+       <enrollment-id>57413645</enrollment-id>
+   </attestation-allowlist>
+</ad-services-config>
