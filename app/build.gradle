@@ -1,12 +1,19 @@
-apply plugin: 'com.android.application'
-apply plugin: 'io.fabric'
+plugins {
+    alias(libs.plugins.android.application)
+    alias(libs.plugins.kotlin.android)
+    alias(libs.plugins.kotlin.compose)
+}
+
+// apply plugin: 'com.google.gms.google-services'
+// apply plugin: 'com.google.firebase.crashlytics'
 
 android {
-    compileSdkVersion var
+    namespace 'np.com.prabeshghimire.apps.tictactoe'
+    compileSdk 36
     defaultConfig {
         applicationId "np.com.prabeshghimire.apps.tictactoe"
-        minSdkVersion 21
-        targetSdkVersion 28
+        minSdk 23
+        targetSdk 34
         versionCode 8
         versionName "1.6"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
@@ -17,30 +24,50 @@ android {
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    kotlinOptions {
+        jvmTarget = '17'
+    }
+    buildFeatures {
+        compose true
+    }
 }
 
 dependencies {
     implementation fileTree(dir: 'libs', include: ['*.jar'])
-    implementation 'androidx.appcompat:appcompat:1.0.2'
-    implementation 'androidx.constraintlayout:constraintlayout:1.1.3'
-    implementation 'androidx.coordinatorlayout:coordinatorlayout:1.0.0'
-    testImplementation 'junit:junit:4.12'
-    androidTestImplementation 'androidx.test:runner:1.2.0'
-    androidTestImplementation 'androidx.test.espresso:espresso-core:3.2.0'
+    implementation libs.kotlin.stdlib
+    implementation libs.androidx.appcompat
+    implementation libs.androidx.constraintlayout
+    implementation libs.androidx.coordinatorlayout
+    testImplementation libs.junit
+    androidTestImplementation libs.androidx.runner
+    androidTestImplementation libs.androidx.espresso.core
 
-    //circular imageview
-//    implementation 'de.hdodenhof:circleimageview:3.0.0'
+    // Compose
+    implementation platform(libs.androidx.compose.bom)
+    androidTestImplementation platform(libs.androidx.compose.bom)
+
+    implementation libs.androidx.compose.ui
+    implementation libs.androidx.compose.ui.graphics
+    implementation libs.androidx.compose.ui.tooling.preview
+    implementation libs.androidx.compose.material3
+    implementation libs.androidx.compose.material.icons.extended
+    implementation libs.androidx.activity.compose
+
+    debugImplementation libs.androidx.compose.ui.tooling
+    debugImplementation libs.androidx.compose.ui.test.manifest
+
+    implementation libs.androidx.lifecycle.viewmodel.compose
+    implementation libs.androidx.lifecycle.runtime.compose
 
     //material dependency
-    implementation 'com.google.android.material:material:1.1.0-alpha06'
+    implementation libs.material
 
     //firebase
-    implementation 'com.google.firebase:firebase-core:16.0.9'
-
-    // firebase crashlytics
-    implementation 'com.crashlytics.sdk.android:crashlytics:2.10.1'
-
-    //firebase ads
-    implementation 'com.google.firebase:firebase-ads:17.2.1'
+    implementation platform(libs.firebase.bom)
+    implementation libs.firebase.analytics
+    implementation libs.firebase.crashlytics
 }
-apply plugin: 'com.google.gms.google-services'
