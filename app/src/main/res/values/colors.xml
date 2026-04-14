@@ -11,7 +11,7 @@
     <color name="paleWhite">#f1f1f1</color>
     <color name="black">#000</color>
 
-    //additional colors
+    <!-- additional colors -->
     <color name="lightBlue50">#E1F5FE</color>
     <color name="blueGrey900">#263238</color>
     <color name="green900">#1B5E20</color>
@@ -24,6 +24,9 @@
     <color name="red500">#F44336</color>
     <color name="green500">#4CAF50</color>
 
+    <color name="purple_200">#FFBB86FC</color>
+    <color name="purple_500">#FF6200EE</color>
+
 
     <color name="lime400">#D4E157</color>
     <color name="lightblue400">#29B6F6</color>
@@ -32,7 +35,7 @@
 
     <color name="purple700">#F2AA00FF</color>
 
-    // material colors 500
+    <!-- material colors 500 -->
     <color name="indigo">#3F51B5</color>
     <color name="pink">#E91E63</color>
     <color name="blue">#2196F3</color>
