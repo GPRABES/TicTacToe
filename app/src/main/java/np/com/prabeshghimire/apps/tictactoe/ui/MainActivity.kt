@@ -1,0 +1,355 @@
+package np.com.prabeshghimire.apps.tictactoe.ui
+
+import android.content.Intent
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.*
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import np.com.prabeshghimire.apps.tictactoe.R
+
+import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.viewmodel.compose.viewModel
+import np.com.prabeshghimire.apps.tictactoe.viewmodel.MainViewModel
+
+class MainActivity : ComponentActivity() {
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        installSplashScreen()
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.light(
+                android.graphics.Color.TRANSPARENT,
+                android.graphics.Color.TRANSPARENT
+            )
+        )
+        super.onCreate(savedInstanceState)
+
+        setContent {
+            MainScreen()
+        }
+    }
+
+    @Composable
+    fun MainScreen(viewModel: MainViewModel = viewModel()) {
+        val selectedTab by viewModel.selectedTab.collectAsState()
+
+        Scaffold(
+            bottomBar = {
+                CustomBottomNavigation(selectedTab) { 
+                    if (it == 2) {
+                        startActivity(Intent(this@MainActivity, Settings::class.java))
+                    } else {
+                        viewModel.onTabSelected(it)
+                    }
+                }
+            },
+            containerColor = Color(0xFFF8F9FA)
+        ) { padding ->
+            Box(modifier = Modifier.fillMaxSize().padding(padding)) {
+                if (selectedTab == 1) {
+                    HistoryScreen(
+                        onBack = { viewModel.onTabSelected(0) },
+                        profileImg = R.drawable.ic_boy_3
+                    )
+                } else {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .verticalScroll(rememberScrollState())
+                            .padding(horizontal = 24.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Spacer(modifier = Modifier.height(24.dp))
+                        GamePreviewGrid()
+                        
+                        Spacer(modifier = Modifier.height(32.dp))
+                        
+                        Text(
+                            text = "Play the",
+                            fontSize = 32.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = Color(0xFF1A1A1A)
+                        )
+                        Text(
+                            text = buildAnnotatedString {
+                                withStyle(style = SpanStyle(color = Color(0xFF0052D4), fontStyle = androidx.compose.ui.text.font.FontStyle.Italic)) {
+                                    append("Ultimate ")
+                                }
+                                append("Game")
+                            },
+                            fontSize = 32.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = Color(0xFF1A1A1A)
+                        )
+                        
+                        Spacer(modifier = Modifier.height(12.dp))
+                        
+                        Text(
+                            text = "Challenge friends or conquer the AI in\nthis kinetic playroom.",
+                            fontSize = 14.sp,
+                            color = Color.Gray,
+                            textAlign = TextAlign.Center,
+                            lineHeight = 20.sp
+                        )
+                        
+                        Spacer(modifier = Modifier.height(32.dp))
+                        
+                        MenuCard(
+                            title = "Single Player",
+                            subtitle = "Battle against our advanced AI engine",
+                            icon = painterResource(id = R.drawable.ic_computer),
+                            backgroundColor = Color.White,
+                            contentColor = Color.Black,
+                            iconBackgroundColor = Color(0xFFE8EAF6),
+                            iconColor = Color(0xFF3F51B5),
+                            onClick = {
+                                startActivity(Intent(this@MainActivity, ComputerActivity::class.java))
+                            }
+                        )
+                        
+                        Spacer(modifier = Modifier.height(16.dp))
+                        
+                        MenuCard(
+                            title = "Multi-player",
+                            subtitle = "Play locally with a friend nearby",
+                            icon = painterResource(id = R.drawable.ic_boy_1), 
+                            backgroundColor = Color(0xFF0052D4),
+                            contentColor = Color.White,
+                            iconBackgroundColor = Color(0x33FFFFFF),
+                            iconColor = Color.White,
+                            onClick = {
+                                startActivity(Intent(this@MainActivity, FriendActivity::class.java))
+                            }
+                        )
+                        
+                        Spacer(modifier = Modifier.height(16.dp))
+                        
+                        JoinRoomCard()
+                        
+                        Spacer(modifier = Modifier.height(24.dp))
+                        
+                        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                            StatsCard(
+                                modifier = Modifier.weight(1.5f),
+                                label = "GLOBAL RANK",
+                                value = "#1,402",
+                                subValue = "Top 5%",
+                                backgroundColor = Color(0xFFF9F1D0)
+                            )
+                            StatsCard(
+                                modifier = Modifier.weight(1f),
+                                label = "WINS",
+                                value = "42",
+                                subValue = "",
+                                backgroundColor = Color(0xFFE9ECEF)
+                            )
+                        }
+                        
+                        Spacer(modifier = Modifier.height(24.dp))
+                    }
+                }
+            }
+        }
+    }
+
+    @Composable
+    fun GamePreviewGrid() {
+        Box(
+            modifier = Modifier
+                .size(140.dp)
+                .background(Color(0xFFF1F3F5), RoundedCornerShape(24.dp))
+                .padding(16.dp)
+        ) {
+            Column(verticalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxSize()) {
+                Row(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
+                    GridCircle(Color(0xFF8E99F3), true) // X
+                    GridCircle(Color.White, false)
+                    GridCircle(Color(0xFFFF8A80), false, true) // O
+                }
+                Row(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
+                    GridCircle(Color.White, false)
+                    GridCircle(Color(0xFF8E99F3), true) // X
+                    GridCircle(Color.White, false)
+                }
+                Row(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
+                    GridCircle(Color(0xFFFF8A80), false, true) // O
+                    GridCircle(Color.White, false)
+                    GridCircle(Color(0xFF8E99F3), true) // X
+                }
+            }
+        }
+    }
+
+    @Composable
+    fun GridCircle(color: Color, isX: Boolean = false, isO: Boolean = false) {
+        Box(
+            modifier = Modifier
+                .size(32.dp)
+                .clip(CircleShape)
+                .background(color),
+            contentAlignment = Alignment.Center
+        ) {
+            if (isX) {
+                Icon(
+                    painter = painterResource(id = R.drawable.ic_cross),
+                    contentDescription = null,
+                    modifier = Modifier.size(16.dp),
+                    tint = Color.White
+                )
+            } else if (isO) {
+                Canvas(modifier = Modifier.size(12.dp)) {
+                    drawCircle(color = Color(0xFFB71C1C), radius = size.minDimension / 2)
+                }
+            }
+        }
+    }
+
+    @Composable
+    fun MenuCard(
+        title: String,
+        subtitle: String,
+        icon: Painter,
+        backgroundColor: Color,
+        contentColor: Color,
+        iconBackgroundColor: Color,
+        iconColor: Color,
+        onClick: () -> Unit
+    ) {
+        Card(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable { onClick() },
+            shape = RoundedCornerShape(24.dp),
+            colors = CardDefaults.cardColors(containerColor = backgroundColor),
+            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
+        ) {
+            Box(modifier = Modifier.fillMaxWidth()) {
+                if (backgroundColor == Color.White) {
+                    Icon(
+                        painter = painterResource(id = R.drawable.ic_cross),
+                        contentDescription = null,
+                        modifier = Modifier
+                            .align(Alignment.BottomEnd)
+                            .offset(x = 10.dp, y = 10.dp)
+                            .size(80.dp),
+                        tint = Color(0xFFF1F3F5)
+                    )
+                } else {
+                    Canvas(modifier = Modifier.align(Alignment.BottomEnd).offset(x = 20.dp, y = 20.dp).size(100.dp)) {
+                        drawCircle(color = Color.White.copy(alpha = 0.1f), radius = size.minDimension / 1.5f)
+                    }
+                }
+
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(20.dp),
+                    verticalArrangement = Arrangement.spacedBy(16.dp)
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(36.dp)
+                            .clip(CircleShape)
+                            .background(iconBackgroundColor),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(icon, contentDescription = null, modifier = Modifier.size(20.dp), tint = iconColor)
+                    }
+                    Column {
+                        Text(title, fontSize = 20.sp, fontWeight = FontWeight.Bold, color = contentColor)
+                        Text(subtitle, fontSize = 12.sp, color = contentColor.copy(alpha = 0.7f))
+                    }
+                }
+            }
+        }
+    }
+
+    @Composable
+    fun JoinRoomCard() {
+        Card(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(70.dp),
+            shape = RoundedCornerShape(20.dp),
+            colors = CardDefaults.cardColors(containerColor = Color(0xFFFFCDD2)),
+            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(horizontal = 16.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(40.dp)
+                        .clip(CircleShape)
+                        .background(Color(0xFFB71C1C).copy(alpha = 0.8f)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        painter = painterResource(id = R.drawable.ic_tic_tac_toe),
+                        contentDescription = null,
+                        modifier = Modifier.size(24.dp),
+                        tint = Color.White
+                    )
+                }
+                Spacer(modifier = Modifier.width(16.dp))
+                Column(modifier = Modifier.weight(1f)) {
+                    Text("Join Room", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = Color(0xFFB71C1C))
+                    Text("Connect online using a secret code", fontSize = 11.sp, color = Color(0xFFB71C1C).copy(alpha = 0.7f))
+                }
+                Icon(Icons.Default.KeyboardArrowRight, contentDescription = null, tint = Color(0xFFB71C1C))
+            }
+        }
+    }
+
+    @Composable
+    fun StatsCard(modifier: Modifier, label: String, value: String, subValue: String, backgroundColor: Color) {
+        Card(
+            modifier = modifier.height(80.dp),
+            shape = RoundedCornerShape(20.dp),
+            colors = CardDefaults.cardColors(containerColor = backgroundColor),
+            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(12.dp),
+                verticalArrangement = Arrangement.Center
+            ) {
+                Text(label, fontSize = 9.sp, fontWeight = FontWeight.Bold, color = Color.Gray)
+                Row(verticalAlignment = Alignment.Bottom) {
+                    Text(value, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold, color = Color.Black)
+                    if (subValue.isNotEmpty()) {
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Text(subValue, fontSize = 10.sp, color = Color.Gray, modifier = Modifier.padding(bottom = 4.dp))
+                    }
+                }
+            }
+        }
+    }
+
+}
