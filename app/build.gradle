@@ -79,6 +79,9 @@ dependencies {
     implementation libs.androidx.room.ktx
     ksp libs.androidx.room.compiler
 
+    // DataStore
+    implementation libs.androidx.datastore.preferences
+
     //splash screen
     implementation "androidx.core:core-splashscreen:1.2.0"  
 }

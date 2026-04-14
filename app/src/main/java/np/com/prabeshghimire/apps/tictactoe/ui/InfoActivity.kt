@@ -10,9 +10,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.viewinterop.AndroidView
-import androidx.privacysandbox.ads.adservices.java.R
 
 class InfoActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -28,7 +26,6 @@ class InfoActivity : ComponentActivity() {
         setContent {
             InfoScreen(title = toolbarTitle, url = "file:///android_asset/$info") {
                 finish()
-                overridePendingTransition(0, 0)
             }
         }
     }

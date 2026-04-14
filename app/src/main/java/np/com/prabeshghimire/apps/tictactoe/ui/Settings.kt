@@ -42,13 +42,14 @@ import np.com.prabeshghimire.apps.tictactoe.R
 
 class Settings : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
         enableEdgeToEdge(
             statusBarStyle = SystemBarStyle.light(
-                android.graphics.Color.TRANSPARENT,
-                android.graphics.Color.TRANSPARENT
-            )
+                Color.White.hashCode(),
+                Color.White.hashCode()
+            ),
+
         )
+        super.onCreate(savedInstanceState)
         setContent {
             SettingsScreen(onBack = { finish() })
         }
@@ -76,7 +77,7 @@ fun SettingsScreen(onBack: () -> Unit) {
             GameSettingsCard()
             
             AccountCard()
-            
+
             VersionInfo()
         }
     }
@@ -104,7 +105,6 @@ fun ProfileCard() {
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(24.dp),
         colors = CardDefaults.cardColors(containerColor = Color.White),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
         Row(
             modifier = Modifier

@@ -5,10 +5,12 @@ import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
 import np.com.prabeshghimire.apps.tictactoe.model.MatchHistoryEntity
+import np.com.prabeshghimire.apps.tictactoe.model.UserEntity
 
-@Database(entities = [MatchHistoryEntity::class], version = 1)
+@Database(entities = [MatchHistoryEntity::class, UserEntity::class], version = 2)
 abstract class AppDatabase : RoomDatabase() {
     abstract fun historyDao(): HistoryDao
+    abstract fun userDao(): UserDao
 
     companion object {
         @Volatile

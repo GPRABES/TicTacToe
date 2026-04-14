@@ -23,6 +23,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.viewmodel.compose.viewModel
 import np.com.prabeshghimire.apps.tictactoe.R
 import np.com.prabeshghimire.apps.tictactoe.data.AppDatabase
@@ -33,6 +34,8 @@ import np.com.prabeshghimire.apps.tictactoe.viewmodel.factory.HistoryViewModelFa
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+
+
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -46,16 +49,12 @@ fun HistoryScreen(
     val viewModel: HistoryViewModel = viewModel(factory = HistoryViewModelFactory(repository))
 
     val historyList by viewModel.historyList.collectAsState()
-    val dummyHistory = listOf(
-        MatchHistoryEntity(1, "VICTORY", System.currentTimeMillis(), "Alex", "X", "CPU Expert", "O", 3, 0, "PERFECT"),
-        MatchHistoryEntity(2, "DRAW", System.currentTimeMillis() - 86400000, "Alex", "O", "Jordan", "X", 2, 2, "STALEMATE"),
-        MatchHistoryEntity(3, "VICTORY", System.currentTimeMillis() - 172800000, "Alex", "X", "Sarah", "O", 3, 1, "WINNER"),
-    )
-    val displayList = if (historyList.isEmpty()) dummyHistory else historyList
     
-    val wins = if (historyList.isEmpty()) 42 else historyList.count { it.result == "VICTORY" }
-    val losses = if (historyList.isEmpty()) 18 else historyList.count { it.result == "DEFEAT" }
-    val draws = if (historyList.isEmpty()) 12 else historyList.count { it.result == "DRAW" }
+    val displayList = historyList
+    
+    val wins = historyList.count { it.result == "VICTORY" }
+    val losses = historyList.count { it.result == "DEFEAT" }
+    val draws = historyList.count { it.result == "DRAW" }
 
     Scaffold(
         topBar = {

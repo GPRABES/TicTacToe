@@ -125,7 +125,10 @@ class MainActivity : ComponentActivity() {
                             iconBackgroundColor = Color(0xFFE8EAF6),
                             iconColor = Color(0xFF3F51B5),
                             onClick = {
-                                startActivity(Intent(this@MainActivity, ComputerActivity::class.java))
+                                val intent = Intent(this@MainActivity, GameActivity::class.java).apply {
+                                    putExtra(GameActivity.EXTRA_GAME_MODE, GameActivity.MODE_COMPUTER)
+                                }
+                                startActivity(intent)
                             }
                         )
                         
@@ -140,7 +143,10 @@ class MainActivity : ComponentActivity() {
                             iconBackgroundColor = Color(0x33FFFFFF),
                             iconColor = Color.White,
                             onClick = {
-                                startActivity(Intent(this@MainActivity, FriendActivity::class.java))
+                                val intent = Intent(this@MainActivity, GameActivity::class.java).apply {
+                                    putExtra(GameActivity.EXTRA_GAME_MODE, GameActivity.MODE_FRIEND)
+                                }
+                                startActivity(intent)
                             }
                         )
                         
