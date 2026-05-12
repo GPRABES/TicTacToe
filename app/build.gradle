@@ -3,10 +3,15 @@ plugins {
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.ksp)
+    // Apply Firebase plugins only if google-services.json is present.
+    // Without it, Firebase features fall back to a "Local Only" mode at runtime.
 }
 
-// apply plugin: 'com.google.gms.google-services'
-// apply plugin: 'com.google.firebase.crashlytics'
+def googleServicesFile = rootProject.file("app/google-services.json")
+if (googleServicesFile.exists()) {
+    apply plugin: 'com.google.gms.google-services'
+    apply plugin: 'com.google.firebase.crashlytics'
+}
 
 android {
     namespace 'np.com.prabeshghimire.apps.tictactoe'
@@ -15,9 +20,13 @@ android {
         applicationId "np.com.prabeshghimire.apps.tictactoe"
         minSdk 23
         targetSdk 36
-        versionCode 8
-        versionName "1.6"
+        versionCode 9
+        versionName "2.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+
+        buildConfigField "String", "SOCKET_SERVER_URL", "\"${(project.findProperty('SOCKET_SERVER_URL') ?: 'http://10.0.2.2:3000')}\""
+        buildConfigField "boolean", "FIREBASE_ENABLED", "${googleServicesFile.exists()}"
+        buildConfigField "String", "WEB_CLIENT_ID", "\"${(project.findProperty('WEB_CLIENT_ID') ?: '')}\""
     }
     buildTypes {
         release {
@@ -34,8 +43,13 @@ android {
     }
     buildFeatures {
         compose true
+        buildConfig true
     }
-
+    packaging {
+        resources {
+            excludes += ['/META-INF/{AL2.0,LGPL2.1}', '/META-INF/INDEX.LIST', '/META-INF/io.netty.versions.properties']
+        }
+    }
 }
 
 dependencies {
@@ -58,7 +72,10 @@ dependencies {
     implementation libs.androidx.compose.ui.tooling.preview
     implementation libs.androidx.compose.material3
     implementation libs.androidx.compose.material.icons.extended
+    implementation libs.androidx.compose.animation
+    implementation libs.androidx.compose.foundation
     implementation libs.androidx.activity.compose
+    implementation libs.androidx.navigation.compose
 
     debugImplementation libs.androidx.compose.ui.tooling
     debugImplementation libs.androidx.compose.ui.test.manifest
@@ -73,6 +90,15 @@ dependencies {
     implementation platform(libs.firebase.bom)
     implementation libs.firebase.analytics
     implementation libs.firebase.crashlytics
+    implementation libs.firebase.auth
+    implementation libs.firebase.firestore
+    implementation libs.firebase.database
+
+    // Google Sign-In via Credentials API
+    implementation libs.androidx.credentials
+    implementation libs.androidx.credentials.play.services.auth
+    implementation libs.google.id
+    implementation libs.play.services.auth
 
     // Room
     implementation libs.androidx.room.runtime
@@ -82,6 +108,18 @@ dependencies {
     // DataStore
     implementation libs.androidx.datastore.preferences
 
+    // Coroutines
+    implementation libs.kotlinx.coroutines.android
+    implementation libs.kotlinx.coroutines.play.services
+
+    // Socket.IO
+    implementation(libs.socket.io.client) {
+        exclude group: 'org.json', module: 'json'
+    }
+
+    // Image loading
+    implementation libs.coil.compose
+
     //splash screen
-    implementation "androidx.core:core-splashscreen:1.2.0"  
+    implementation "androidx.core:core-splashscreen:1.2.0"
 }

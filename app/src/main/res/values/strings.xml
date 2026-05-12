@@ -1,3 +1,6 @@
 <resources>
-    <string name="app_name"> TicTacToe</string>
+    <string name="app_name">TicTacToe</string>
+    <string name="online_lobby">Online Multiplayer</string>
+    <string name="game_versus_ai">Versus AI</string>
+    <string name="game_local">Local Multiplayer</string>
 </resources>

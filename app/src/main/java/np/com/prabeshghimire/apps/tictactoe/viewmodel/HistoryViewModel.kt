@@ -6,26 +6,29 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import np.com.prabeshghimire.apps.tictactoe.data.HistoryRepository
+import np.com.prabeshghimire.apps.tictactoe.TicTacToeApp
+import np.com.prabeshghimire.apps.tictactoe.data.repository.HistoryRepository
 import np.com.prabeshghimire.apps.tictactoe.model.MatchHistoryEntity
 
-class HistoryViewModel(private val repository: HistoryRepository) : ViewModel() {
-    val historyList: StateFlow<List<MatchHistoryEntity>> = repository.allHistory
+class HistoryViewModel(
+    private val repository: HistoryRepository = TicTacToeApp.instance.historyRepo
+) : ViewModel() {
+
+    val historyList: StateFlow<List<MatchHistoryEntity>> = repository.observeHistory()
         .stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5000),
             initialValue = emptyList()
         )
 
-    fun addMatch(match: MatchHistoryEntity) {
+    fun refresh() {
         viewModelScope.launch {
-            repository.insertMatch(match)
+            repository.syncDown()
+            repository.syncUp()
         }
     }
 
     fun clearHistory() {
-        viewModelScope.launch {
-            repository.clearHistory()
-        }
+        viewModelScope.launch { repository.clear() }
     }
 }

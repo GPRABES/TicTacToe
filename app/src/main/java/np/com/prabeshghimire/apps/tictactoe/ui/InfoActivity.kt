@@ -6,14 +6,24 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.*
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.viewinterop.AndroidView
+import np.com.prabeshghimire.apps.tictactoe.ui.theme.TicTacToeTheme
 
 class InfoActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
+        enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         val info = intent.getStringExtra("info") ?: ""
         val toolbarTitle = when (info) {
@@ -22,10 +32,9 @@ class InfoActivity : ComponentActivity() {
             "credits.html" -> "Credits"
             else -> "TicTacToe"
         }
-
         setContent {
-            InfoScreen(title = toolbarTitle, url = "file:///android_asset/$info") {
-                finish()
+            TicTacToeTheme {
+                InfoScreen(title = toolbarTitle, url = "file:///android_asset/$info", onBack = ::finish)
             }
         }
     }
@@ -38,9 +47,9 @@ class InfoActivity : ComponentActivity() {
                 TopAppBar(
                     title = { Text(title) },
                     navigationIcon = {
-//                        IconButton(onClick = onBack) {
-//                            Icon(painterResource(), contentDescription = "Back")))
-//                        }
+                        IconButton(onClick = onBack) {
+                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                        }
                     }
                 )
             }
@@ -56,9 +65,6 @@ class InfoActivity : ComponentActivity() {
                         webViewClient = WebViewClient()
                         loadUrl(url)
                     }
-                },
-                update = { webView ->
-                    webView.loadUrl(url)
                 }
             )
         }

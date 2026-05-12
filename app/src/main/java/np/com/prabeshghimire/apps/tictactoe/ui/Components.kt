@@ -1,6 +1,8 @@
 package np.com.prabeshghimire.apps.tictactoe.ui
 
-import androidx.compose.foundation.Canvas
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -8,20 +10,17 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.History
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.draw.scale
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -31,57 +30,50 @@ import androidx.compose.ui.window.Dialog
 import np.com.prabeshghimire.apps.tictactoe.R
 import np.com.prabeshghimire.apps.tictactoe.model.TicGameState
 import np.com.prabeshghimire.apps.tictactoe.model.TicPlayer
+import np.com.prabeshghimire.apps.tictactoe.ui.components.PrimaryGradientButton
+import np.com.prabeshghimire.apps.tictactoe.ui.components.StatusPill
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TicTacToeScreen(
     title: String,
-    onBack: () -> Unit,
     state: TicGameState,
     onBoxClick: (Int) -> Unit,
     onReset: () -> Unit,
-    player1Img: Int,
-    player2Img: Int
+    onBack: () -> Unit,
+    winningLine: List<Int>? = null
 ) {
+    val cs = MaterialTheme.colorScheme
     Scaffold(
         topBar = {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 12.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                IconButton(onClick = onBack) {
-                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = Color(0xFF4A7CFA))
-                }
-                Text(
-                    title,
-                    fontSize = 20.sp,
-                    fontWeight = FontWeight.ExtraBold,
-                    color = Color(0xFF4A7CFA)
-                )
-                IconButton(onClick = onReset) {
-                    Icon(painterResource(id = R.drawable.ic_reload), contentDescription = "Reset", tint = Color(0xFF4A7CFA))
-                }
-            }
-        }
+            TopAppBar(
+                title = { Text(title, fontWeight = FontWeight.Bold) },
+                navigationIcon = {
+                    IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, null) }
+                },
+                actions = {
+                    IconButton(onClick = onReset) { Icon(Icons.Default.Refresh, null) }
+                },
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = cs.background)
+            )
+        },
+        containerColor = cs.background
     ) { padding ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
-                .background(Color(0xFFF8F9FA)),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
+                .padding(horizontal = 16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            ScoreBoard(state, player1Img, player2Img)
-            Spacer(modifier = Modifier.height(32.dp))
-            GameBoard(state, onBoxClick)
-            Spacer(modifier = Modifier.height(32.dp))
-            StatusMessage(state)
+            ScoreBoard(state)
+            Spacer(modifier = Modifier.height(20.dp))
+            TurnStatus(state)
+            Spacer(modifier = Modifier.height(16.dp))
+            GameBoard(state = state, winningLine = winningLine, onBoxClick = onBoxClick)
+            Spacer(modifier = Modifier.height(24.dp))
+            ActionRow(onReset = onReset, onBack = onBack)
         }
-
         if (state.isGameOver) {
             GameOverDialog(state, onReset, onBack)
         }
@@ -89,99 +81,88 @@ fun TicTacToeScreen(
 }
 
 @Composable
-fun ScoreBoard(gameState: TicGameState, player1Img: Int, player2Img: Int) {
+private fun ScoreBoard(state: TicGameState) {
     Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 32.dp),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        PlayerScore(
-            player = gameState.player1,
-            score = gameState.player1Score,
-            isCurrent = gameState.currentPlayer == gameState.player1,
-            avatarRes = player1Img
-        )
-        Text("VS", fontWeight = FontWeight.Black, fontSize = 24.sp, color = Color.LightGray)
-        PlayerScore(
-            player = gameState.player2,
-            score = gameState.player2Score,
-            isCurrent = gameState.currentPlayer == gameState.player2,
-            avatarRes = player2Img
-        )
+        PlayerChip(player = state.player1, score = state.player1Score, isCurrent = state.currentPlayer == state.player1, symbol = "X")
+        Text("VS", fontSize = 22.sp, fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        PlayerChip(player = state.player2, score = state.player2Score, isCurrent = state.currentPlayer == state.player2, symbol = "O")
     }
 }
 
 @Composable
-fun PlayerScore(player: TicPlayer, score: Int, isCurrent: Boolean, avatarRes: Int) {
+private fun PlayerChip(player: TicPlayer, score: Int, isCurrent: Boolean, symbol: String) {
+    val cs = MaterialTheme.colorScheme
+    val borderColor = if (isCurrent) {
+        if (symbol == "X") cs.primary else cs.secondary
+    } else Color.Transparent
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Box(
             modifier = Modifier
                 .size(70.dp)
                 .clip(CircleShape)
-                .background(if (isCurrent) Color(0xFF004643) else Color.White)
-                .border(2.dp, if (isCurrent) Color(0xFF004643) else Color.LightGray, CircleShape)
-                .padding(8.dp)
+                .background(if (symbol == "X") cs.primaryContainer else cs.secondaryContainer)
+                .border(2.dp, borderColor, CircleShape)
+                .padding(6.dp)
         ) {
             Image(
-                painter = painterResource(id = avatarRes),
+                painter = painterResource(id = player.avatarRes),
                 contentDescription = null,
                 modifier = Modifier.fillMaxSize()
             )
         }
-        Spacer(modifier = Modifier.height(8.dp))
-        Text(player.name, fontWeight = FontWeight.Bold, color = if (isCurrent) Color(0xFF004643) else Color.Black)
-        Text(score.toString(), fontSize = 24.sp, fontWeight = FontWeight.ExtraBold)
+        Spacer(modifier = Modifier.height(6.dp))
+        Text(player.name, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, maxLines = 1)
+        Text(
+            score.toString(),
+            fontWeight = FontWeight.ExtraBold,
+            fontSize = 22.sp,
+            color = if (symbol == "X") cs.primary else cs.secondary
+        )
     }
 }
 
 @Composable
-fun GameBoard(gameState: TicGameState, onBoxClick: (Int) -> Unit) {
+private fun TurnStatus(state: TicGameState) {
+    val cs = MaterialTheme.colorScheme
+    val (label, color) = when {
+        state.winner != null -> "${state.winner.name} wins!" to cs.primary
+        state.isDraw -> "Stalemate" to cs.tertiary
+        else -> "${state.currentPlayer.name}'s turn" to if (state.currentPlayer == state.player1) cs.primary else cs.secondary
+    }
+    StatusPill(label = label, color = color)
+}
+
+@Composable
+private fun GameBoard(state: TicGameState, winningLine: List<Int>?, onBoxClick: (Int) -> Unit) {
+    val cs = MaterialTheme.colorScheme
     Box(
         modifier = Modifier
-            .size(320.dp)
-            .padding(8.dp)
-            .shadow(10.dp, RoundedCornerShape(24.dp))
-            .background(Color.White, RoundedCornerShape(24.dp))
-            .padding(16.dp)
+            .fillMaxWidth()
+            .aspectRatio(1f)
+            .clip(RoundedCornerShape(28.dp))
+            .background(Brush.linearGradient(listOf(cs.surface, cs.surfaceVariant)))
+            .padding(12.dp)
     ) {
-        Canvas(modifier = Modifier.fillMaxSize()) {
-            val strokeWidth = 4.dp.toPx()
-            val color = Color(0xFFE9ECEF)
-            
-            // Vertical lines
-            drawLine(color, Offset(size.width / 3, 10f), Offset(size.width / 3, size.height - 10f), strokeWidth, StrokeCap.Round)
-            drawLine(color, Offset(2 * size.width / 3, 10f), Offset(2 * size.width / 3, size.height - 10f), strokeWidth, StrokeCap.Round)
-            
-            // Horizontal lines
-            drawLine(color, Offset(10f, size.height / 3), Offset(size.width - 10f, size.height / 3), strokeWidth, StrokeCap.Round)
-            drawLine(color, Offset(10f, 2 * size.height / 3), Offset(size.width - 10f, 2 * size.height / 3), strokeWidth, StrokeCap.Round)
-        }
-        
         Column(modifier = Modifier.fillMaxSize()) {
-            for (i in 0..2) {
+            for (row in 0..2) {
                 Row(modifier = Modifier.weight(1f)) {
-                    for (j in 0..2) {
-                        val index = i * 3 + j
-                        Box(
+                    for (col in 0..2) {
+                        val i = row * 3 + col
+                        BoardCell(
+                            player = state.board[i],
+                            highlight = winningLine?.contains(i) == true,
+                            enabled = state.board[i] == null && !state.isGameOver,
+                            isPlayer1 = state.player1 == state.board[i],
                             modifier = Modifier
                                 .weight(1f)
                                 .fillMaxHeight()
-                                .clickable(enabled = gameState.board[index] == null && !gameState.isGameOver) {
-                                    onBoxClick(index)
-                                },
-                            contentAlignment = Alignment.Center
-                        ) {
-                            gameState.board[index]?.let { player ->
-                                Icon(
-                                    painter = painterResource(id = if (player == gameState.player1) R.drawable.ic_cross else R.drawable.ic_circle),
-                                    contentDescription = null,
-                                    modifier = Modifier.size(48.dp),
-                                    tint = if (player == gameState.player1) Color(0xFFE16162) else Color(0xFF004643)
-                                )
-                            }
-                        }
+                                .padding(6.dp),
+                            onClick = { onBoxClick(i) }
+                        )
                     }
                 }
             }
@@ -190,130 +171,114 @@ fun GameBoard(gameState: TicGameState, onBoxClick: (Int) -> Unit) {
 }
 
 @Composable
-fun StatusMessage(gameState: TicGameState) {
-    val message = when {
-        gameState.winner != null -> "${gameState.winner!!.name} Wins!"
-        gameState.isDraw -> "It's a Draw!"
-        else -> "${gameState.currentPlayer.name}'s Turn"
-    }
-    
-    Text(
-        text = message,
-        fontSize = 24.sp,
-        fontWeight = FontWeight.Bold,
-        color = if (gameState.winner != null) Color(0xFF004643) else Color.Black
+private fun BoardCell(
+    player: TicPlayer?,
+    highlight: Boolean,
+    enabled: Boolean,
+    isPlayer1: Boolean,
+    modifier: Modifier,
+    onClick: () -> Unit
+) {
+    val cs = MaterialTheme.colorScheme
+    val scale by animateFloatAsState(
+        targetValue = if (player != null) 1f else 0.92f,
+        animationSpec = tween(220),
+        label = "cell"
     )
-}
-
-@Composable
-fun GameOverDialog(gameState: TicGameState, onReset: () -> Unit, onBack: () -> Unit) {
-    Dialog(onDismissRequest = {}) {
-        Card(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
-            shape = RoundedCornerShape(28.dp),
-            colors = CardDefaults.cardColors(containerColor = Color.White)
-        ) {
-            Column(
-                modifier = Modifier.padding(24.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                val iconRes = when {
-                    gameState.winner == gameState.player1 -> R.drawable.ic_tic_tac_toe
-                    gameState.winner == gameState.player2 -> R.drawable.ic_computer
-                    else -> R.drawable.game_draw
-                }
-                
-                Image(
-                    painter = painterResource(id = iconRes),
-                    contentDescription = null,
-                    modifier = Modifier.size(100.dp)
-                )
-                
-                Spacer(modifier = Modifier.height(16.dp))
-                
-                Text(
-                    text = when {
-                        gameState.winner != null -> "Congratulations!"
-                        else -> "Game Over"
-                    },
-                    fontSize = 24.sp,
-                    fontWeight = FontWeight.Bold
-                )
-                
-                Text(
-                    text = when {
-                        gameState.winner != null -> "${gameState.winner!!.name} won the match!"
-                        else -> "The match ended in a draw."
-                    },
-                    textAlign = TextAlign.Center,
-                    color = Color.Gray
-                )
-                
-                Spacer(modifier = Modifier.height(24.dp))
-                
-                Button(
-                    onClick = onReset,
-                    modifier = Modifier.fillMaxWidth(),
-                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF004643)),
-                    shape = RoundedCornerShape(16.dp)
-                ) {
-                    Text("Play Again", modifier = Modifier.padding(vertical = 4.dp))
-                }
-                
-                TextButton(
-                    onClick = onBack,
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Text("Back to Home", color = Color(0xFF004643))
-                }
-            }
+    val color = when {
+        highlight -> cs.primaryContainer
+        else -> cs.surface
+    }
+    Box(
+        modifier = modifier
+            .clip(RoundedCornerShape(18.dp))
+            .background(color)
+            .clickable(enabled = enabled, onClick = onClick),
+        contentAlignment = Alignment.Center
+    ) {
+        if (player != null) {
+            Icon(
+                painter = painterResource(
+                    id = if (isPlayer1) R.drawable.ic_cross else R.drawable.ic_circle
+                ),
+                contentDescription = null,
+                tint = if (isPlayer1) cs.primary else cs.secondary,
+                modifier = Modifier
+                    .size(56.dp)
+                    .scale(scale)
+            )
         }
     }
 }
 
 @Composable
-fun CustomBottomNavigation(
-    selectedTab: Int,
-    onTabSelected: (Int) -> Unit
-) {
-    NavigationBar(
-        containerColor = Color.White,
-        tonalElevation = 8.dp
+private fun ActionRow(onReset: () -> Unit, onBack: () -> Unit) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        NavigationBarItem(
-            selected = selectedTab == 0,
-            onClick = { onTabSelected(0) },
-            icon = { Icon(Icons.Default.Home, contentDescription = "Home") },
-            label = { Text("Home") },
-            colors = NavigationBarItemDefaults.colors(
-                selectedIconColor = Color(0xFF004643),
-                selectedTextColor = Color(0xFF004643),
-                indicatorColor = Color(0xFFEBEBEB)
-            )
+        OutlinedButton(
+            onClick = onBack,
+            modifier = Modifier.weight(1f).height(50.dp),
+            shape = RoundedCornerShape(16.dp)
+        ) { Text("Quit") }
+        PrimaryGradientButton(
+            text = "Reset",
+            onClick = onReset,
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth()
         )
-        NavigationBarItem(
-            selected = selectedTab == 1,
-            onClick = { onTabSelected(1) },
-            icon = { Icon(Icons.Default.History, contentDescription = "History") },
-            label = { Text("History") },
-            colors = NavigationBarItemDefaults.colors(
-                selectedIconColor = Color(0xFF004643),
-                selectedTextColor = Color(0xFF004643),
-                indicatorColor = Color(0xFFEBEBEB)
-            )
-        )
-        NavigationBarItem(
-            selected = selectedTab == 2,
-            onClick = { onTabSelected(2) },
-            icon = { Icon(Icons.Default.Settings, contentDescription = "Settings") },
-            label = { Text("Settings") },
-            colors = NavigationBarItemDefaults.colors(
-                selectedIconColor = Color(0xFF004643),
-                selectedTextColor = Color(0xFF004643),
-                indicatorColor = Color(0xFFEBEBEB)
-            )
-        )
+    }
+}
+
+@Composable
+private fun GameOverDialog(state: TicGameState, onReset: () -> Unit, onBack: () -> Unit) {
+    val cs = MaterialTheme.colorScheme
+    val (title, subtitle) = when {
+        state.isDraw -> "Stalemate" to "A clean tie. Try again?"
+        state.winner != null -> "${state.winner.name} wins!" to "Great match — care for a rematch?"
+        else -> "Game over" to "Ready for another round?"
+    }
+    Dialog(onDismissRequest = {}) {
+        Card(
+            shape = RoundedCornerShape(28.dp),
+            colors = CardDefaults.cardColors(containerColor = cs.surface),
+            modifier = Modifier.fillMaxWidth().padding(16.dp)
+        ) {
+            Column(
+                modifier = Modifier.padding(24.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Image(
+                    painter = painterResource(
+                        id = when {
+                            state.isDraw -> R.drawable.game_draw
+                            else -> R.drawable.ic_tic_tac_toe
+                        }
+                    ),
+                    contentDescription = null,
+                    modifier = Modifier.size(72.dp)
+                )
+                Spacer(modifier = Modifier.height(12.dp))
+                Text(title, style = MaterialTheme.typography.headlineMedium)
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    subtitle,
+                    color = cs.onSurfaceVariant,
+                    textAlign = TextAlign.Center
+                )
+                Spacer(modifier = Modifier.height(20.dp))
+                PrimaryGradientButton(
+                    text = "Play again",
+                    onClick = onReset,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                TextButton(onClick = onBack, modifier = Modifier.fillMaxWidth()) {
+                    Text("Back to home")
+                }
+            }
+        }
     }
 }

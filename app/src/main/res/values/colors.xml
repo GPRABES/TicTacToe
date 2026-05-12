@@ -1,17 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="colorPrimary">#008577</color>
-    <color name="colorPrimaryDark">#455a64</color>
-    <color name="colorAccent">#F2E91E63</color>
-    <color name="textColorSecondary">#026916</color>
-    <color name="green">#026916</color>
+    <color name="colorPrimary">#6366F1</color>
+    <color name="colorPrimaryDark">#4F46E5</color>
+    <color name="colorAccent">#EC4899</color>
 
-    <color name="paleWhite">#f8f8f8</color>
-
-    <color name="ic_launcher_background">#FFFFFF</color>
-    <color name="splash_background">#004D40</color>
+    <color name="ic_launcher_background">#6366F1</color>
+    <color name="splash_background">#0B0F1A</color>
     <color name="splash_text">#FFFFFF</color>
-    <color name="splash_bottom_bg">#F1EFE3</color>
-
-
+    <color name="splash_bottom_bg">#111827</color>
 </resources>

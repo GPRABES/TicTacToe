@@ -1,319 +1,231 @@
 package np.com.prabeshghimire.apps.tictactoe.ui
 
-import androidx.compose.foundation.*
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.EmojiEvents
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.viewmodel.compose.viewModel
-import np.com.prabeshghimire.apps.tictactoe.R
-import np.com.prabeshghimire.apps.tictactoe.data.AppDatabase
-import np.com.prabeshghimire.apps.tictactoe.data.HistoryRepository
 import np.com.prabeshghimire.apps.tictactoe.model.MatchHistoryEntity
+import np.com.prabeshghimire.apps.tictactoe.ui.components.EmptyStateView
+import np.com.prabeshghimire.apps.tictactoe.ui.theme.ErrorRed
+import np.com.prabeshghimire.apps.tictactoe.ui.theme.SuccessGreen
+import np.com.prabeshghimire.apps.tictactoe.ui.theme.WarningAmber
 import np.com.prabeshghimire.apps.tictactoe.viewmodel.HistoryViewModel
 import np.com.prabeshghimire.apps.tictactoe.viewmodel.factory.HistoryViewModelFactory
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-
-
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun HistoryScreen(
-    onBack: () -> Unit,
-    profileImg: Int
-) {
-    val context = LocalContext.current
-    val database = AppDatabase.getDatabase(context)
-    val repository = HistoryRepository(database.historyDao())
-    val viewModel: HistoryViewModel = viewModel(factory = HistoryViewModelFactory(repository))
-
+fun HistoryScreen(onBack: () -> Unit) {
+    val cs = MaterialTheme.colorScheme
+    val viewModel: HistoryViewModel = viewModel(factory = HistoryViewModelFactory())
     val historyList by viewModel.historyList.collectAsState()
-    
-    val displayList = historyList
-    
+
+    LaunchedEffect(Unit) { viewModel.refresh() }
+
     val wins = historyList.count { it.result == "VICTORY" }
     val losses = historyList.count { it.result == "DEFEAT" }
     val draws = historyList.count { it.result == "DRAW" }
 
     Scaffold(
         topBar = {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 12.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                IconButton(onClick = onBack) {
-                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = Color(0xFF4A7CFA))
-                }
-                Text(
-                    "Tic-Tac-Toe",
-                    fontSize = 20.sp,
-                    fontWeight = FontWeight.ExtraBold,
-                    color = Color(0xFF4A7CFA)
-                )
-                Image(
-                    painter = painterResource(id = profileImg),
-                    contentDescription = "Profile",
-                    modifier = Modifier
-                        .size(40.dp)
-                        .clip(CircleShape)
-                        .background(Color.LightGray)
+            TopAppBar(
+                title = { Text("Match History", fontWeight = FontWeight.Bold) },
+                actions = {
+                    IconButton(onClick = viewModel::refresh) { Icon(Icons.Default.Refresh, null) }
+                },
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = cs.background)
+            )
+        },
+        containerColor = cs.background
+    ) { padding ->
+        if (historyList.isEmpty()) {
+            Box(modifier = Modifier.fillMaxSize().padding(padding)) {
+                EmptyStateView(
+                    title = "No matches yet",
+                    subtitle = "Play a game to start your record.",
+                    actionLabel = "Back to home",
+                    onAction = onBack
                 )
             }
+            return@Scaffold
         }
-    ) { padding ->
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
-                .background(Color(0xFFF8F9FA))
                 .padding(padding)
-                .padding(horizontal = 24.dp),
+                .padding(horizontal = 20.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             item {
-                Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(8.dp))
                 StatisticsCard(wins, losses, draws)
-                Spacer(modifier = Modifier.height(32.dp))
+                Spacer(modifier = Modifier.height(28.dp))
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        "Recent Games",
-                        fontSize = 20.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = Color.DarkGray
+                        "Recent matches",
+                        style = MaterialTheme.typography.titleLarge
                     )
                     Text(
-                        "Last 30 days",
-                        fontSize = 12.sp,
-                        color = Color.Gray
+                        "${historyList.size} total",
+                        color = cs.onSurfaceVariant,
+                        fontSize = 12.sp
                     )
                 }
-                Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(12.dp))
             }
-
-            items(displayList) { match ->
+            items(historyList, key = { it.id }) { match ->
                 HistoryItem(match)
-                Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(12.dp))
             }
-
-            item {
-                Spacer(modifier = Modifier.height(16.dp))
-                Button(
-                    onClick = { /* Load more */ },
-                    modifier = Modifier
-                        .fillMaxWidth(0.7f)
-                        .height(50.dp),
-                    shape = RoundedCornerShape(25.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFF1F3F5))
-                ) {
-                    Text("LOAD MORE HISTORY", color = Color(0xFF4A7CFA), fontWeight = FontWeight.ExtraBold, fontSize = 12.sp)
-                }
-                Spacer(modifier = Modifier.height(32.dp))
-            }
+            item { Spacer(modifier = Modifier.height(24.dp)) }
         }
     }
 }
 
 @Composable
-fun StatisticsCard(wins: Int, losses: Int, draws: Int) {
+private fun StatisticsCard(wins: Int, losses: Int, draws: Int) {
+    val cs = MaterialTheme.colorScheme
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .height(200.dp)
-            .shadow(16.dp, RoundedCornerShape(32.dp))
-            .background(
-                brush = Brush.verticalGradient(
-                    colors = listOf(Color(0xFF0052D4), Color(0xFF4364F7), Color(0xFF6FB1FC))
-                ),
-                shape = RoundedCornerShape(32.dp)
-            )
-            .padding(24.dp)
+            .height(180.dp)
+            .clip(RoundedCornerShape(28.dp))
+            .background(Brush.linearGradient(listOf(cs.primary, cs.secondary)))
+            .padding(20.dp)
     ) {
-        Row(
-            modifier = Modifier
-                .align(Alignment.TopEnd)
-                .padding(top = 8.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.Bottom
-        ) {
-            Box(modifier = Modifier
-                .size(width = 12.dp, height = 40.dp)
-                .background(
-                    Color.White.copy(alpha = 0.1f),
-                    RoundedCornerShape(topStart = 4.dp, topEnd = 4.dp)
-                ))
-            Box(modifier = Modifier
-                .size(width = 12.dp, height = 60.dp)
-                .background(
-                    Color.White.copy(alpha = 0.1f),
-                    RoundedCornerShape(topStart = 4.dp, topEnd = 4.dp)
-                ))
-            Box(modifier = Modifier
-                .size(width = 12.dp, height = 30.dp)
-                .background(
-                    Color.White.copy(alpha = 0.1f),
-                    RoundedCornerShape(topStart = 4.dp, topEnd = 4.dp)
-                ))
-        }
-
         Column {
             Text(
-                "CAREER STATISTICS",
-                fontSize = 12.sp,
+                "CAREER STATS",
+                color = Color.White.copy(alpha = 0.85f),
+                fontSize = 11.sp,
                 fontWeight = FontWeight.Bold,
-                color = Color.White.copy(alpha = 0.8f),
-                letterSpacing = 1.sp
+                letterSpacing = 1.5.sp
             )
             Text(
-                "Match History",
-                fontSize = 32.sp,
+                "Hall of Fame",
+                color = Color.White,
                 fontWeight = FontWeight.ExtraBold,
-                color = Color.White
+                fontSize = 28.sp
             )
-            Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.height(16.dp))
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                StatItem("Wins", wins.toString())
-                StatItem("Losses", losses.toString())
-                StatItem("Draws", draws.toString())
+                StatBlock("WINS", wins)
+                StatBlock("LOSSES", losses)
+                StatBlock("DRAWS", draws)
             }
         }
     }
 }
 
 @Composable
-fun StatItem(label: String, value: String) {
+private fun StatBlock(label: String, value: Int) {
     Box(
         modifier = Modifier
-            .size(width = 85.dp, height = 70.dp)
-            .background(Color.White.copy(alpha = 0.15f), RoundedCornerShape(20.dp)),
+            .size(width = 95.dp, height = 70.dp)
+            .clip(RoundedCornerShape(18.dp))
+            .background(Color.White.copy(alpha = 0.18f)),
         contentAlignment = Alignment.Center
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(label, fontSize = 10.sp, color = Color.White.copy(alpha = 0.9f))
-            Text(value, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold, color = Color.White)
+            Text(label, color = Color.White.copy(alpha = 0.85f), fontSize = 10.sp, letterSpacing = 1.sp)
+            Text(value.toString(), color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold)
         }
     }
 }
 
 @Composable
-fun HistoryItem(match: MatchHistoryEntity) {
-    val accentColor = when (match.result) {
-        "VICTORY" -> Color(0xFF4A7CFA)
-        "DRAW" -> Color(0xFF9E7D00)
-        else -> Color(0xFFC65D5D)
+private fun HistoryItem(match: MatchHistoryEntity) {
+    val cs = MaterialTheme.colorScheme
+    val accent = when (match.result) {
+        "VICTORY" -> SuccessGreen
+        "DRAW" -> WarningAmber
+        else -> ErrorRed
     }
-
-    val sdf = SimpleDateFormat("MMM dd, h:mm a", Locale.getDefault())
-    val dateString = sdf.format(Date(match.date))
+    val dateStr = SimpleDateFormat("MMM dd · h:mm a", Locale.getDefault()).format(Date(match.date))
 
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .height(110.dp)
-            .shadow(10.dp, RoundedCornerShape(32.dp))
-            .background(Color.White, RoundedCornerShape(32.dp))
+            .height(96.dp)
+            .clip(RoundedCornerShape(20.dp))
+            .background(cs.surface)
     ) {
         Box(
             modifier = Modifier
-                .width(12.dp)
+                .width(8.dp)
                 .fillMaxHeight()
-                .background(
-                    accentColor,
-                    RoundedCornerShape(topStart = 32.dp, bottomStart = 32.dp)
-                )
+                .background(accent)
         )
-
         Row(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(start = 24.dp, end = 24.dp),
+            modifier = Modifier.fillMaxSize().padding(start = 20.dp, end = 16.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Box(
                 modifier = Modifier
-                    .size(56.dp)
-                    .background(accentColor.copy(alpha = 0.1f), CircleShape),
+                    .size(44.dp)
+                    .clip(CircleShape)
+                    .background(accent.copy(alpha = 0.15f)),
                 contentAlignment = Alignment.Center
             ) {
-                Icon(
-                    painter = painterResource(id = R.drawable.ic_tic_tac_toe),
-                    contentDescription = null,
-                    tint = accentColor,
-                    modifier = Modifier.size(24.dp)
-                )
+                Icon(Icons.Default.EmojiEvents, contentDescription = null, tint = accent)
             }
-
-            Spacer(modifier = Modifier.width(16.dp))
-
+            Spacer(modifier = Modifier.width(12.dp))
             Column(modifier = Modifier.weight(1f)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        match.result,
-                        color = accentColor,
-                        fontWeight = FontWeight.ExtraBold,
-                        fontSize = 18.sp
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(
-                        dateString,
-                        color = Color.Gray,
-                        fontSize = 10.sp,
-                        fontWeight = FontWeight.Bold
-                    )
-                }
-                
-                Spacer(modifier = Modifier.height(4.dp))
-                
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("${match.player1Name} (${match.player1Symbol})", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = Color.DarkGray)
-                    Text(" vs ", fontSize = 10.sp, fontStyle = androidx.compose.ui.text.font.FontStyle.Italic, color = Color.LightGray)
-                    Text("${match.player2Name} (${match.player2Symbol})", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = Color.DarkGray)
-                }
-            }
-
-            Column(horizontalAlignment = Alignment.End) {
                 Text(
-                    "${match.score1} - ${match.score2}",
-                    fontSize = 24.sp,
+                    match.result,
+                    color = accent,
                     fontWeight = FontWeight.ExtraBold,
-                    color = Color.DarkGray
+                    fontSize = 16.sp
                 )
+                Spacer(modifier = Modifier.height(2.dp))
                 Text(
-                    match.statusText,
-                    fontSize = 10.sp,
-                    fontWeight = FontWeight.ExtraBold,
-                    color = accentColor
+                    "${match.player1Name} vs ${match.player2Name} · ${modeLabel(match.mode)}",
+                    color = cs.onSurfaceVariant,
+                    fontSize = 12.sp
                 )
+                Text(dateStr, color = cs.onSurfaceVariant.copy(alpha = 0.7f), fontSize = 11.sp)
             }
+            Text(
+                "${match.score1}–${match.score2}",
+                fontWeight = FontWeight.ExtraBold,
+                fontSize = 20.sp,
+                color = cs.onSurface
+            )
         }
     }
+}
+
+private fun modeLabel(mode: String): String = when (mode) {
+    "VS_COMPUTER" -> "AI"
+    "LOCAL" -> "Local"
+    "ONLINE" -> "Online"
+    else -> mode.lowercase().replaceFirstChar { it.uppercase() }
 }

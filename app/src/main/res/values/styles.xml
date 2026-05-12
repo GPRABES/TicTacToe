@@ -1,28 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-    <!-- Unified application theme with Splash Screen support. -->
     <style name="AppTheme" parent="Theme.SplashScreen">
-        <!-- Splash Screen attributes -->
         <item name="windowSplashScreenBackground">@color/splash_background</item>
         <item name="windowSplashScreenAnimatedIcon">@drawable/ic_tic_tac_toe</item>
-
-        <!-- Theme to use after the splash screen is dismissed -->
         <item name="postSplashScreenTheme">@style/AppTheme.Main</item>
-
-        <!-- Optional: Attributes to apply during splash -->
         <item name="android:windowEnableSplitTouch">false</item>
         <item name="android:splitMotionEvents">false</item>
     </style>
 
-    <!-- Main application theme (post-splash). -->
     <style name="AppTheme.Main" parent="Theme.MaterialComponents.DayNight.NoActionBar">
         <item name="android:windowEnableSplitTouch">false</item>
         <item name="android:splitMotionEvents">false</item>
         <item name="colorPrimary">@color/colorPrimary</item>
         <item name="colorPrimaryDark">@color/colorPrimaryDark</item>
         <item name="colorAccent">@color/colorAccent</item>
-
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
         <item name="selectableItemBackground">?android:selectableItemBackground</item>
     </style>
 
